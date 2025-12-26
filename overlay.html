@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FRA Airport Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+body {margin:0; padding:0; background:transparent; font-family:'Anton';}
+
+/* ===== Tower + FRA + Uhr ===== */
+#top-left {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+#tower {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#tower-shaft {
+  width: 20px;
+  height: 70px;
+  background: #555;
+  border-radius: 4px;
+}
+
+#tower-trapez {
+  position: absolute;
+  top: -20px;
+  right: -15px;
+  width: 50px;
+  height: 20px;
+  background: #77aaff;
+  clip-path: polygon(10% 100%, 90% 100%, 100% 0%, 0% 0%);
+  border: 2px solid #333;
+  z-index: 5;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.tower-window {
+  width: 6px;
+  height: 10px;
+  background: #ffffffaa;
+  border-radius: 1px;
+}
+
+#tower-light {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  animation: blinkTower 1s infinite;
+  box-shadow: 0 0 20px 12px white;
+  z-index: 10;
+}
+
+@keyframes blinkTower {
+  0%,40%,60%,100% { opacity:0; }
+  50% { opacity:1; }
+}
+
+/* FRA Airport Schrift mit Ein-/Ausblenden */
+#fra {
+  font-family:'Anton', sans-serif;
+  font-size:36px;
+  color:#003366;
+  text-shadow: 1px 1px 0 #fff, -1px 1px 0 #fff, 1px -1px 0 #fff, -1px -1px 0 #fff;
+  margin-left:8px;
+  opacity:1;
+  transition: opacity 2s ease-in-out;
+}
+
+#clock {
+  font-family:'Anton';
+  font-size:20px;
+  color:white;
+  margin-top:2px;
+}
+
+/* ===== TICKER ===== */
+#ticker {
+  position: fixed;
+  bottom: 50px;
+  width: 100%;
+  height: 30px;
+  background: #444;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  font-family:'Anton';
+  font-size:16px;
+  color:white;
+  border-top:1px solid white;
+  border-bottom:1px solid white;
+}
+
+#ticker span {
+  white-space: nowrap;
+  display: inline-block;
+  padding-left: 100%;
+  animation: scroll 40s linear infinite;
+}
+
+@keyframes scroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-100%); }
+}
+
+/* ===== WEATHER BAR ===== */
+#bar {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  height: 50px;
+  background: linear-gradient(to right, #003366, #ccc);
+  display: flex;
+  align-items: center;
+  padding-left: 15px;
+  font-size: 18px;
+  color: white;
+}
+
+.bar-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 50%;
+}
+
+/* ===== RUNWAY & PLANES ===== */
+#runwayBox {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+#runway {
+  position: relative;
+  width: 90px;
+  height: 6px;
+  background: #333;
+  border: 2px solid yellow;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+#plane {
+  position: absolute;
+  top: -8px;
+  animation: land 3s infinite;
+}
+
+@keyframes land {
+  from { left:-30px; }
+  to { left:110%; }
+}
+
+#runway-lights {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.light {
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.2;
+  animation: blink 0.8s infinite;
+}
+
+.light:nth-child(1) { animation-delay: 0s; }
+.light:nth-child(2) { animation-delay: 0.13s; }
+.light:nth-child(3) { animation-delay: 0.26s; }
+.light:nth-child(4) { animation-delay: 0.39s; }
+.light:nth-child(5) { animation-delay: 0.52s; }
+.light:nth-child(6) { animation-delay: 0.65s; }
+
+@keyframes blink {
+  0%,50%,100% { opacity:0.2; }
+  25% { opacity:1; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Tower + FRA + Uhr -->
+<div id="top-left">
+  <div id="tower">
+    <div id="tower-shaft"></div>
+    <div id="tower-trapez">
+      <div class="tower-window"></div>
+      <div class="tower-window"></div>
+      <div class="tower-window"></div>
+      <div id="tower-light"></div>
+    </div>
+  </div>
+  <div>
+    <div id="fra">FRA AIRPORT</div>
+    <div id="clock"></div>
+  </div>
+</div>
+
+<!-- Ticker -->
+<div id="ticker">
+  <span>
+    Welcome to Frankfurt Airport • ICAO Code: EDDF • IATA Code: FRA • Passengers 2024: 61.500.000 • Movements 2024: 440.000 • Runway 07R-25L: 4000 m • Runway 07C-25C: 4000 m • Runway 18: 4000 m • Runway 07L-25R: 2800 m
+  </span>
+</div>
+
+<!-- Untere Leiste -->
+<div id="bar">
+  <div class="bar-content">
+    <div class="bar-item">✈️ FRANKFURT AIRPORT</div>
+    <div class="bar-item" id="runwayBox">
+      <div id="runway">
+        <div id="runway-lights">
+          <span class="light"></span><span class="light"></span><span class="light"></span>
+          <span class="light"></span><span class="light"></span><span class="light"></span>
+        </div>
+        <div id="plane">✈️</div>
+      </div>
+      RWY 07/25
+    </div>
+    <div class="bar-item"><span id="temp">🌡️ 4°C</span></div>
+    <div class="bar-item"><span id="windsock">🎏 060° 7KT</span></div>
+    <div class="bar-item"><span id="weather-icon">🌤️</span> <span id="cond">PARTLY CLOUDY</span></div>
+  </div>
+</div>
+
+<script>
+// Uhrzeit aktualisieren
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').innerText = h+':'+m+':'+s;
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// FRA Airport Fade in/out Animation alle 15 Sekunden
+function fadeFRA() {
+  const fra = document.getElementById('fra');
+  fra.style.opacity = '0';
+  setTimeout(()=>{fra.style.opacity='1';}, 2000);
+}
+
+// Loop alle 15 Sekunden
+setInterval(fadeFRA,15000);
+</script>
+
+</body>
+</html>
